@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robux Packages</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#202124;background:#fff}
+*{box-sizing:border-box}
+body{margin:0;max-width:760px;margin-inline:auto;background-color:#fff;
+background-image:repeating-linear-gradient(135deg,transparent 0 44px,rgba(30,45,70,.025) 45px 46px,transparent 47px 88px),
+repeating-linear-gradient(45deg,transparent 0 68px,rgba(30,45,70,.018) 69px 70px,transparent 71px 136px);
+background-attachment:fixed}
+header{height:76px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;position:sticky;top:0;background:#fff;z-index:2}
+header button{border:0;background:#f0f0f2;border-radius:12px;padding:12px 17px;font-size:16px;font-weight:700}
+.brand{font-size:24px;font-weight:800}
+main{padding:4px 18px 36px}
+h1{font-size:29px;margin:18px 0 8px}
+.subtitle{color:#555;line-height:1.5;margin:0 0 20px}
+.notice{background:#f7f7f8;border:1px solid #dedee2;border-radius:12px;padding:10px 12px;color:#555;font-size:12px;line-height:1.45;margin-bottom:18px}
+.packages{background:#f7f7f8;border-radius:24px;padding:12px}
+.package{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 10px;border:2px solid transparent;border-radius:14px;background:transparent;text-align:left;margin:2px 0;color:#202124}
+.package:focus-visible,.package.selected{outline:none;border-color:#315efb;background:#eaf0ff}
+.amount{font-size:clamp(19px,5vw,25px);font-weight:750;white-space:nowrap}
+.price{min-width:132px;text-align:center;background:#e1e2e6;border-radius:13px;padding:15px 10px;font-size:17px;font-weight:700}
+.package.selected .price{background:#315efb;color:white}
+.tag{font-size:12px;background:#e8e8eb;border-radius:20px;padding:5px 8px;margin-left:6px;vertical-align:middle}
+.section{margin-top:25px}
+.section h2{font-size:23px;margin:0 0 8px}
+label{display:block;font-weight:700;margin:16px 0 7px}
+input{width:100%;padding:16px;border:1px solid #c9c9ce;border-radius:12px;font-size:16px}
+.primary{width:100%;padding:17px;border:0;border-radius:13px;background:#315efb;color:#fff;font-size:17px;font-weight:750;margin-top:15px}
+.primary:disabled{opacity:.65}
+#result{display:none;margin-top:16px;padding:16px;border-radius:13px;background:#edf2ff;line-height:1.6;overflow-wrap:anywhere}
+.small{font-size:12px;color:#555;line-height:1.5;margin-top:14px}
+footer{padding:20px;text-align:center;color:#555;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <button type="button" aria-label="Reset preview" onclick="resetDemo()">✕</button>
+  <div class="brand">⬡ 16</div>
+  <button type="button" onclick="document.getElementById('send-section').scrollIntoView({behavior:'smooth'})">↑ Send</button>
+</header>
+<main>
+  <h1>Robux packages</h1>
+  <p class="subtitle">Choose a package to preview a transaction.</p>
+  <div class="notice"><strong>Preview only:</strong> This unofficial page does not connect to Roblox or transfer Robux.</div>
+  <div class="packages" id="packages" aria-label="Robux package options"></div>
+
+  <section class="section" id="send-section">
+    <h2>Send preview</h2>
+    <p class="subtitle">Choose a package above or enter a custom amount, then add a display username.</p>
+    <label for="customAmount">Custom Robux amount (optional)</label>
+    <input id="customAmount" type="number" min="1" max="1000000000" step="1" inputmode="numeric" placeholder="Example: 250">
+    <p class="small">A custom amount overrides the selected package in this preview.</p>
+    <label for="username">Recipient username</label>
+    <input id="username" maxlength="20" autocomplete="off" placeholder="Enter a username">
+    <button class="primary" id="sendBtn" type="button" onclick="sendPreview()">↑ Preview send</button>
+    <div id="result" role="status" aria-live="polite"></div>
+    <p class="small">No account is contacted, no payment is taken, and no Robux is sent. Never enter your Roblox password or verification code here.</p>
+  </section>
+</main>
+<footer>Unofficial preview — no Robux is transferred</footer>
+<script>
+const packages = [
+  [22500,'₱13.6K'],[10000,'₱6,800.00'],[4500,'₱3,400.00'],
+  [3150,'₱2,450.00'],[1700,'₱1,360.00'],[1200,'₱1,020.00'],
+  [800,'₱680.00'],[400,'₱350.00'],[80,'₱70.00']
+];
+let selected = null;
+const list = document.getElementById('packages');
+packages.forEach(([amount,price],index)=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='package';
+  button.setAttribute('aria-pressed','false');
+  button.innerHTML=`<span class="amount">⬡ ${amount.toLocaleString('en-US')}${index===8?'<span class="tag">For you</span>':''}</span><span class="price">${price}</span>`;
+  button.addEventListener('click',()=>{
+    selected=amount;
+    document.querySelectorAll('.package').forEach(item=>{
+      item.classList.remove('selected');
+      item.setAttribute('aria-pressed','false');
+    });
+    button.classList.add('selected');
+    button.setAttribute('aria-pressed','true');
+    document.getElementById('result').style.display='none';
+  });
+  list.appendChild(button);
+});
+function sendPreview(){
+  const username=document.getElementById('username').value.trim();
+  const customRaw=document.getElementById('customAmount').value.trim();
+  const customAmount=customRaw===''?null:Number(customRaw);
+  const amount=customRaw!==''?customAmount:selected;
+  const result=document.getElementById('result');
+  const btn=document.getElementById('sendBtn');
+  if(customRaw!=='' && (!Number.isSafeInteger(customAmount) || customAmount<1 || customAmount>1000000000)){
+    alert('Enter a whole-number amount from 1 to 1,000,000,000.');
+    document.getElementById('customAmount').focus();return;
+  }
+  if(amount===null){alert('Please select a package or enter a custom amount.');return;}
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){
+    alert('Enter a username using 3–20 letters, numbers, or underscores.');
+    document.getElementById('username').focus();return;
+  }
+  btn.disabled=true;
+  btn.textContent='Preparing preview…';
+  result.style.display='block';
+  result.textContent='Preparing preview confirmation…';
+  setTimeout(()=>{
+    result.innerHTML='<strong>✓ Preview ready</strong><br>Recipient: '+escapeHtml(username)+'<br>Amount: '+amount.toLocaleString('en-US')+' Robux<br><br><strong>Not sent.</strong> This is only a local preview; no Robux was transferred.';
+    btn.disabled=false;
+    btn.textContent='↑ Preview send';
+  },850);
+}
+function escapeHtml(value){
+  return value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+function resetDemo(){
+  selected=null;
+  document.getElementById('username').value='';
+  document.getElementById('customAmount').value='';
+  document.getElementById('result').style.display='none';
+  document.querySelectorAll('.package').forEach(item=>{
+    item.classList.remove('selected');item.setAttribute('aria-pressed','false');
+  });
+  document.getElementById('sendBtn').disabled=false;
+  document.getElementById('sendBtn').textContent='↑ Preview send';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
